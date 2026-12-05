@@ -308,9 +308,9 @@ def test_monoclinic():
     assert dataset.uni_number == uni_number
     assert np.allclose(
         dataset.transformation_matrix,
-        np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]]),
+        np.array([[0, -1, 0], [0, 0, 1], [-1, 0, 0]]),
     )
-    std_rotation_expect = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]])
+    std_rotation_expect = np.array([[0, -1, 0], [0, 0, 1], [-1, 0, 0]])
     assert np.allclose(dataset.std_rotation_matrix, std_rotation_expect)
     std_lattice_expect = np.diag([b, c, a])
     assert np.allclose(dataset.std_lattice, std_lattice_expect)
@@ -320,14 +320,14 @@ def test_monoclinic():
             [0.00000000, 0.50000000, 0.50000000],
             [0.50000000, 0.00000000, 0.00000000],
             [0.50000000, 0.50000000, 0.50000000],
-            [0.25000000, 0.99030000, 0.27940000],
-            [0.75000000, 0.49030000, 0.22060000],
-            [0.75000000, 0.00970000, 0.72060000],
-            [0.25000000, 0.50970000, 0.77940000],
+            [0.75000000, 0.99030000, 0.72060000],
+            [0.25000000, 0.49030000, 0.77940000],
+            [0.25000000, 0.00970000, 0.27940000],
+            [0.75000000, 0.50970000, 0.22060000],
         ],
     )
     assert np.allclose(dataset.std_positions, std_positions_expect)
-    assert np.allclose(dataset.std_tensors, magmoms[:, [1, 2, 0]])
+    assert np.allclose(dataset.std_tensors, magmoms[:, [1, 2, 0]] * [-1, 1, -1])
 
     _check_magnetic_spacegroup_type(dataset, lattice, uni_number)
 
@@ -934,6 +934,58 @@ def test_magnetic_std_rotation_orientation(rotated, axis, distortion):
         dataset.std_lattice, tmat @ std_lattice @ tmat.T, atol=atol * 5
     )
     np.testing.assert_allclose(dataset.std_tensors, [tmat @ magmom], atol=atol)
+
+
+@pytest.mark.parametrize("swap_ab", [False, True])
+def test_magnetic_std_axis_order(swap_ab):
+    """The axes of C222 are chosen with |a| <= |b| as for get_symmetry_dataset.
+
+    Type-I 21.38 C222 (#659). The magnetic order does not distinguish a and b,
+    so the choice is left to the lattice as for the space group C222.
+    """
+    lattice = np.diag([6.0, 8.0, 11.0])
+    positions = np.array(
+        [
+            [0.783025, 0.010147, 0.414441],
+            [0.283025, 0.510147, 0.414441],
+            [0.216975, 0.989853, 0.414441],
+            [0.716975, 0.489853, 0.414441],
+            [0.216975, 0.010147, 0.585559],
+            [0.716975, 0.510147, 0.585559],
+            [0.783025, 0.989853, 0.585559],
+            [0.283025, 0.489853, 0.585559],
+        ]
+    )
+    numbers = [26] * len(positions)
+    magmoms = np.array(
+        [
+            [0.5, 0.3, 0.4],
+            [0.5, 0.3, 0.4],
+            [-0.5, -0.3, 0.4],
+            [-0.5, -0.3, 0.4],
+            [-0.5, 0.3, -0.4],
+            [-0.5, 0.3, -0.4],
+            [0.5, -0.3, -0.4],
+            [0.5, -0.3, -0.4],
+        ]
+    )
+    if swap_ab:
+        # (a', b', c') = (b, a, -c), a right-handed basis of the same crystal
+        tmat = np.array([[0, 1, 0], [1, 0, 0], [0, 0, -1]])
+        lattice = tmat.T @ lattice
+        positions = positions @ np.linalg.inv(tmat).T
+
+    dataset = get_magnetic_symmetry_dataset((lattice, positions, numbers, magmoms))
+    dataset_sg = get_symmetry_dataset((lattice, positions, numbers))
+
+    assert dataset.uni_number == 136
+    assert dataset.msg_type == 1
+    assert dataset_sg.number == 21
+    np.testing.assert_allclose(
+        dataset_sg.std_lattice, np.diag([6.0, 8.0, 11.0]), atol=1e-12
+    )
+    np.testing.assert_allclose(dataset.std_lattice, dataset_sg.std_lattice, atol=1e-12)
+    _check_std_rotation(dataset, lattice, magmoms)
 
 
 def test_primitive_lattice():

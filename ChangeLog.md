@@ -30,10 +30,15 @@ GitHub release pages and in the git history.
 - Apply the Cartesian standardization rotation in magnetic datasets.
   `std_rotation_matrix` is now a proper rotation in the standardized setting, and
   `std_lattice` and `std_tensors` follow the documented idealized orientation.
-- Identify magnetic space groups of cells given in oblique bases. When the
-  space-group search in the primitive basis disagrees with the search in a basis
-  reduced for a metric invariant under the rotations, the latter is used, so
-  results that were already obtained do not change.
+- Identify magnetic space groups of cells given in oblique bases. The space-group
+  type is searched in a basis reduced for a metric invariant under the rotations.
+- Choose the standardized setting of magnetic datasets with the lattice, as
+  `get_symmetry_dataset` does, where the space-group type leaves the choice open,
+  e.g. `|a| <= |b|` for C222
+  ([#659](https://github.com/spglib/spglib/issues/659)). For other structures,
+  `transformation_matrix`, `std_rotation_matrix`, `std_positions`, and
+  `std_tensors` can change to an equivalent setting that differs by a rotation of
+  the space group.
 - Pass the lattice to the C library in its basis convention in
   `get_magnetic_spacegroup_type_from_symmetry`.
 - Correct the time-reversal flags in the BNS setting for orthorhombic magnetic
