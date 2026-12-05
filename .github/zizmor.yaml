@@ -1,0 +1,10 @@
+rules:
+  # We do not have private repos or anything that could exploit this rule
+  artipacked:
+    disable: true
+  # We are using `softprops/action-gh-release`
+  superfluous-actions:
+    disable: true
+  # The only secret we have is CODECOV_TOKEN which is not a meaningful secret
+  secrets-outside-env:
+    disable: true
