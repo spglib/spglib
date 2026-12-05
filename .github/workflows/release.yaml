@@ -26,25 +26,25 @@ jobs:
       id-token: write
     steps:
       - name: Get sdist
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        uses: actions/download-artifact@v8
         with:
           name: Packages
           path: dist
       - name: Get wheels
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        uses: actions/download-artifact@v8
         with:
           pattern: cibw-wheels-*
           path: dist
           merge-multiple: true
       - name: Publish package to PyPI
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        uses: pypa/gh-action-pypi-publish@release/v1
   release:
     needs: [ upload_pypi ]
     name: Create release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+      - uses: actions/checkout@v7
+      - uses: softprops/action-gh-release@v3
         with:
           name: Spglib ${{ github.ref_name }}
           draft: true

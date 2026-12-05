@@ -89,7 +89,7 @@ set(INSTALL_GTEST OFF)
 set(gtest_disable_pthreads ON)
 FetchContent_Declare(GTest
         GIT_REPOSITORY https://github.com/google/googletest
-        GIT_TAG b514bdc898e2951020cbdca1304b75f5950d1f59 # v1.15.2
+        GIT_TAG v1.15.2
         FIND_PACKAGE_ARGS CONFIG
 )
 

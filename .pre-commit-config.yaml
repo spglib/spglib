@@ -7,7 +7,7 @@ exclude: src\/msg_database.c
 fail_fast: false
 repos:
   - repo: https://github.com/Takishima/cmake-pre-commit-hooks
-    rev: 09f2fa9b433f1c90e103ed9951642247a0fe8b69  # frozen: v2.0.1
+    rev: v2.0.1
     hooks:
       - id: clang-format
         additional_dependencies: [ clang-format >= 20 ]
@@ -16,7 +16,7 @@ repos:
       - id: clang-tidy
         stages: [ manual ]
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -25,42 +25,42 @@ repos:
       - id: check-yaml
       - id: check-added-large-files
   - repo: https://github.com/editorconfig-checker/editorconfig-checker
-    rev: 0adfdb012938ada0cf563a40f2fceaf9466290ca  # frozen: v4.0.2
+    rev: v4.0.2
     hooks:
       - id: editorconfig-checker
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
+    rev: v0.17.6
     hooks:
       - id: ruff
         args: [ "--fix", "--show-fixes" ]
       - id: ruff-format
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: ad26ebfa797fcb9b8f83275937c1c1d6e126719c  # frozen: v2.4.1
+    rev: v2.4.1
     hooks:
     - id: mypy
       pass_filenames: false
       additional_dependencies:
         - types-PyYAML
   - repo: https://github.com/executablebooks/mdformat
-    rev: 82912cdaea4fb830f751504486a7879c70526547  # frozen: 1.0.0
+    rev: 1.0.0
     hooks:
       - id: mdformat
         additional_dependencies:
           - mdformat-gfm
           - mdformat-myst
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
+    rev: 0.40.0
     hooks:
       - id: check-github-workflows
       - id: check-readthedocs
   - repo: https://github.com/fortran-lang/fprettify
-    rev: 71781aaaa0cd513e0e25093a3b69fbdd778e8409  # frozen: v0.3.7
+    rev: v0.3.7
     hooks:
       - id: fprettify
         args: [ '-i', '4' ]
 
   - repo: https://github.com/codespell-project/codespell
-    rev: 57b21406f092110c18776e39b0bda50d37c945c8  # frozen: v2.4.3
+    rev: "v2.4.3"
     hooks:
       - id: codespell
         additional_dependencies:
