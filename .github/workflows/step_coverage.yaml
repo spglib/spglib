@@ -22,11 +22,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
-      - uses: lukka/get-cmake@latest
+      - uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3  # v2.2.0
       - name: Get test coverage for ${{ matrix.coverage }}
-        uses: lukka/run-cmake@v10.9
-        with:
-          workflowPreset: "ci-coverage-${{ matrix.coverage }}"
+        run: >
+          cmake --workflow ci-coverage-${{ matrix.coverage }}
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
         with:
