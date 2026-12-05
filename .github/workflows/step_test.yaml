@@ -46,15 +46,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
-      - uses: lukka/get-cmake@latest
+      - uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3  # v2.2.0
       - name: Run CMake configuration for ${{ matrix.toolchain }} toolchain
-        uses: lukka/run-cmake@v10.9
-        with:
-          workflowPreset: "${{ matrix.toolchain }}-ci"
-        # Remove VCPKG_ROOT because we do not have it setup, but the action does not fail-safe
-        # https://github.com/lukka/run-cmake/issues/142
-        env:
-          VCPKG_ROOT: ""
+        run: >
+          cmake --workflow ${{ matrix.toolchain }}-ci
         continue-on-error: ${{ matrix.experimental && inputs.mask-experimental}}
 
   python-tests:
@@ -91,7 +86,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: ${{ matrix.pre || false }}
-      - uses: lukka/get-cmake@latest
+      - uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3  # v2.2.0
       - name: Install spglib and dependencies
         run: |
           pip install -e .[test] ${{ matrix.pre && '--pre' }}
@@ -109,22 +104,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cmake: [ "3.25", "latest", "latestrc" ]
-        include:
-          - cmake: latestrc
-            experimental: true
+        cmake: [ "3.25", "latest" ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
-      - uses: lukka/get-cmake@latest
+      - uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3  # v2.2.0
         with:
-          cmakeVersion: ${{ matrix.cmake }}
+          cmake-version: ${{ matrix.cmake }}
       - name: Run CMake workflow
-        uses: lukka/run-cmake@v10.9
-        with:
-          workflowPreset: gcc-ci
-        continue-on-error: ${{ matrix.experimental && inputs.mask-experimental}}
+        run: >
+          cmake --workflow gcc-ci
+
   sanitizer:
     name: >
       🧹 ${{ matrix.sanitizer }} +
@@ -141,8 +132,7 @@ jobs:
       SPGLIB_SANITIZER: ${{ matrix.sanitizer }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: lukka/get-cmake@latest
+      - uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3  # v2.2.0
       - name: Run CMake configuration for ${{ matrix.toolchain }} toolchain
-        uses: lukka/run-cmake@v10.9
-        with:
-          workflowPreset: "${{ matrix.toolchain }}-ci-sanitizer"
+        run: >
+          cmake --workflow ${{ matrix.toolchain }}-ci-sanitizer
