@@ -1,46 +1,21 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "schedule:weekly",
-    ":semanticCommitTypeAll(chore)",
-    "helpers:pinGitHubActionDigests"
-  ],
-  "minimumReleaseAge": "7 days",
-  "ignorePresets": [":ignoreModulesAndTests"],
-  "enabledManagers": ["github-actions", "pre-commit", "pep621", "custom.regex"],
-  "pre-commit": {
-    "enabled": true,
-    "pinDigests": true
-  },
   "packageRules": [
     {
       "groupName": "CI and devDependencies",
       "matchManagers": ["github-actions", "pre-commit"]
     },
     {
-      "matchDatasources": ["docker"],
-      "pinDigests": true
-    },
-    {
       "groupName": "Runtime",
       "matchManagers": ["pep621"]
-    },
-    {
-      "description": "Keep the Python support floor and references to spglib extras",
-      "matchManagers": ["pep621"],
-      "matchPackageNames": ["python", "spglib"],
-      "enabled": false
     }
   ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["test/CMakeLists.txt"],
-      "matchStrings": [
-        "GIT_REPOSITORY https://github\\.com/(?<depName>google/googletest)\\s+GIT_TAG (?<currentDigest>[a-f0-9]{40}) # (?<currentValue>v[0-9.]+)"
-      ],
-      "datasourceTemplate": "github-tags"
-    }
+  "separateMajorMinor": false,
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    "schedule:weekly",
+    ":enablePreCommit",
+    ":semanticCommitTypeAll(chore)"
   ]
 }
