@@ -103,13 +103,19 @@ write_to = "python/spglib/_version.py"
 
 [tool.cibuildwheel]
 # pp, win32, i686, muslinux: Remove 32bit variants, PyPY interpreter and unnecessary musl variant
-skip = ["pp*", "*-win32", "*-manylinux_i686", "*-musllinux*"]
+# cp315-pyodide: Pyodide 315 is an alpha and its package index has no PyYAML for the tests
+skip = ["pp*", "*-win32", "*-manylinux_i686", "*-musllinux*", "cp315-pyodide*"]
 test-extras = "test"
 test-command = "pytest {package}/test/functional/python"
 
 [tool.cibuildwheel.windows]
 # CMake already bundles symspg.dll beside the Python extension.
 repair-wheel-command = "delvewheel repair --ignore-existing -w {dest_dir} -v {wheel}"
+
+[tool.cibuildwheel.pyodide]
+# The Pyodide loader does not find libsymspg.so beside the extension.
+environment = { SKBUILD_CMAKE_ARGS = "-DSPGLIB_SHARED_LIBS=OFF" }
+test-command = "python -m pytest {package}/test/functional/python"
 
 [tool.pytest.ini_options]
 addopts = "-Werror -m 'not benchmark'"
