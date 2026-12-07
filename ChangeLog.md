@@ -11,6 +11,10 @@ GitHub release pages and in the git history.
 
 ## [Unreleased]
 
+### Packaging
+
+- Build and publish Pyodide (WebAssembly) wheels.
+
 ### Python API
 
 - Reject `numbers` inputs that are not one-dimensional array-likes of integers,

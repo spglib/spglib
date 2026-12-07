@@ -14,12 +14,16 @@ on:
 
 jobs:
   build_wheels:
-    name: 🖥️ ${{ matrix.os }}
+    name: 🖥️ ${{ matrix.os }} ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest ]
+        platform: [ auto ]
+        include:
+          - os: ubuntu-latest
+            platform: pyodide
 
     steps:
       - uses: actions/checkout@v7
@@ -28,7 +32,9 @@ jobs:
       - name: Build wheels
         uses: pypa/cibuildwheel@v4.3
         env:
-          CIBW_BUILD: ${{ inputs.cibw_build }}
+          # The cp311-* filter of pull-request CI matches no Pyodide target.
+          CIBW_BUILD: ${{ matrix.platform == 'pyodide' && '*' || inputs.cibw_build }}
+          CIBW_PLATFORM: ${{ matrix.platform }}
       - uses: actions/upload-artifact@v7
         with:
           name: cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}
