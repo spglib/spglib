@@ -16,8 +16,9 @@
 
 #define MAX_DENOMINATOR 100
 
-static Spacegroup *search_spacegroup_in_invariant_basis(
-    Symmetry const *prim_sym, double const symprec);
+static Spacegroup *search_spacegroup_in_reduced_basis(
+    Symmetry const *prim_sym, double const metric_lat[3][3],
+    double const symprec);
 static int get_invariant_lattice(double lattice[3][3], Symmetry const *sym);
 
 static int get_reference_space_group(Spacegroup **ref_sg,
@@ -27,14 +28,15 @@ static int get_reference_space_group(Spacegroup **ref_sg,
                                      MagneticSymmetry const *magnetic_symmetry,
                                      double const symprec);
 static Symmetry *get_family_space_group_with_magnetic_symmetry(
-    Spacegroup **fsg, MagneticSymmetry const *magnetic_symmetry,
-    double const symprec);
+    Spacegroup **fsg, double const lattice[3][3],
+    MagneticSymmetry const *magnetic_symmetry, double const symprec);
 static Symmetry *get_maximal_subspace_group_with_magnetic_symmetry(
-    Spacegroup **xsg, MagneticSymmetry const *magnetic_symmetry,
-    double const symprec);
+    Spacegroup **xsg, double const lattice[3][3],
+    MagneticSymmetry const *magnetic_symmetry, double const symprec);
 static Symmetry *get_space_group_with_magnetic_symmetry(
-    Spacegroup **spacegroup, MagneticSymmetry const *magnetic_symmetry,
-    int const ignore_time_reversal, double const symprec);
+    Spacegroup **spacegroup, double const lattice[3][3],
+    MagneticSymmetry const *magnetic_symmetry, int const ignore_time_reversal,
+    double const symprec);
 static int get_magnetic_space_group_type(
     MagneticSymmetry **representative,
     MagneticSymmetry const *magnetic_symmetry, int const num_sym_fsg,
@@ -405,12 +407,12 @@ static int get_reference_space_group(Spacegroup **ref_sg,
 
     /* Identify family space group (FSG) and maximal space group (XSG) */
     if ((sym_fsg = get_family_space_group_with_magnetic_symmetry(
-             &fsg, magnetic_symmetry, symprec)) == NULL)
+             &fsg, lattice, magnetic_symmetry, symprec)) == NULL)
         goto err;
     debug_print("FSG: hall_number=%d, international=%s, order=%d\n",
                 fsg->hall_number, fsg->international_short, sym_fsg->size);
     if ((sym_xsg = get_maximal_subspace_group_with_magnetic_symmetry(
-             &xsg, magnetic_symmetry, symprec)) == NULL)
+             &xsg, lattice, magnetic_symmetry, symprec)) == NULL)
         goto err;
     debug_print("XSG: hall_number=%d, international=%s, order=%d\n",
                 xsg->hall_number, xsg->international_short, sym_xsg->size);
@@ -492,20 +494,20 @@ err:
  */
 /* If failed, return NULL. */
 static Symmetry *get_family_space_group_with_magnetic_symmetry(
-    Spacegroup **fsg, MagneticSymmetry const *magnetic_symmetry,
-    double const symprec) {
-    return get_space_group_with_magnetic_symmetry(fsg, magnetic_symmetry, 1,
-                                                  symprec);
+    Spacegroup **fsg, double const lattice[3][3],
+    MagneticSymmetry const *magnetic_symmetry, double const symprec) {
+    return get_space_group_with_magnetic_symmetry(
+        fsg, lattice, magnetic_symmetry, 1, symprec);
 }
 
 /* Get maximal subspace group (XSG) and return its order. */
 /* XSG is a space group obtained by removing primed operations. */
 /* If failed, return NULL. */
 static Symmetry *get_maximal_subspace_group_with_magnetic_symmetry(
-    Spacegroup **xsg, MagneticSymmetry const *magnetic_symmetry,
-    double const symprec) {
-    return get_space_group_with_magnetic_symmetry(xsg, magnetic_symmetry, 0,
-                                                  symprec);
+    Spacegroup **xsg, double const lattice[3][3],
+    MagneticSymmetry const *magnetic_symmetry, double const symprec) {
+    return get_space_group_with_magnetic_symmetry(
+        xsg, lattice, magnetic_symmetry, 0, symprec);
 }
 
 /* ignore_time_reversal=true  -> FSG */
@@ -516,14 +518,14 @@ static Symmetry *get_maximal_subspace_group_with_magnetic_symmetry(
 /*    (a_std, b_std, c_std) = (a, b, c) @ P */
 /* where P := spacegroup->bravais_lattice, p := spacegroup->origin_shift. */
 static Symmetry *get_space_group_with_magnetic_symmetry(
-    Spacegroup **spacegroup, MagneticSymmetry const *magnetic_symmetry,
-    int const ignore_time_reversal, double const symprec) {
+    Spacegroup **spacegroup, double const lattice[3][3],
+    MagneticSymmetry const *magnetic_symmetry, int const ignore_time_reversal,
+    double const symprec) {
     int i, num_sym_msg, num_sym, is_type2;
     Symmetry *sym, *prim_sym;
-    Spacegroup *unit_sg, *red_sg;
+    Spacegroup *real_sg;
     int identity[3][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-    double unit_lat[3][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-    double tmat[3][3], inv_tmat[3][3];
+    double tmat[3][3], inv_tmat[3][3], invariant_lat[3][3], prim_lat[3][3];
 
     sym = NULL;
     prim_sym = NULL;
@@ -573,26 +575,40 @@ static Symmetry *get_space_group_with_magnetic_symmetry(
         return NULL;
     }
 
-    unit_sg = spa_search_spacegroup_with_symmetry(prim_sym, unit_lat, symprec);
-    /* refine bravais_lattice and origin_shift */
-    if (unit_sg != NULL) ref_find_similar_bravais_lattice(unit_sg, symprec);
-    /* The primitive basis is reduced only for the unit metric above, so the */
-    /* search can fail in an oblique basis. Keep its result when the */
-    /* space-group type agrees with the search in a basis reduced for a */
-    /* metric invariant under the rotations. */
-    red_sg = search_spacegroup_in_invariant_basis(prim_sym, symprec);
-    if (unit_sg != NULL &&
-        (red_sg == NULL || unit_sg->number == red_sg->number)) {
-        *spacegroup = unit_sg;
-        if (red_sg != NULL) free(red_sg);
-    } else {
-        if (unit_sg != NULL) free(unit_sg);
-        *spacegroup = red_sg;
+    /* The space-group search expects a primitive basis reduced for the */
+    /* metric it is given, as the ordinary search does with the */
+    /* Delaunay-reduced primitive cell. The type is identified with a metric */
+    /* exactly invariant under the rotations, so that it does not depend on */
+    /* the distortion of the input lattice. */
+    *spacegroup = NULL;
+    if (get_invariant_lattice(invariant_lat, prim_sym)) {
+        *spacegroup = search_spacegroup_in_reduced_basis(
+            prim_sym, invariant_lat, symprec);
     }
     if (*spacegroup == NULL) {
         sym_free_symmetry(prim_sym);
         sym_free_symmetry(sym);
         return NULL;
+    }
+
+    /* The invariant metric is not that of the crystal, so where the */
+    /* space-group type leaves the choice of setting to the lattice, e.g. */
+    /* |a| <= |b| for C222 or the cell choice of monoclinic groups, the */
+    /* choice may differ from that of the ordinary search. Search again in */
+    /* the basis reduced for the crystal lattice and use the setting found */
+    /* there when the space-group type agrees. */
+    /* (a_prim, b_prim, c_prim) = (a, b, c) @ tmat^-1 */
+    mat_inverse_matrix_d3(inv_tmat, tmat, 0);
+    mat_multiply_matrix_d3(prim_lat, lattice, inv_tmat);
+    real_sg = search_spacegroup_in_reduced_basis(prim_sym, prim_lat, symprec);
+    if (real_sg != NULL) {
+        if (real_sg->number == (*spacegroup)->number) {
+            free(*spacegroup);
+            *spacegroup = real_sg;
+        } else {
+            free(real_sg);
+        }
+        real_sg = NULL;
     }
     /* At this point, let P = spacegroup->bravais_lattice, p =
      * spacegroup->origin_shift: */
@@ -605,7 +621,6 @@ static Symmetry *get_space_group_with_magnetic_symmetry(
     /*          = ( P^-1 @ tmat, p) x */
     /*          = ( (tmat^-1 @ P)^-1, p) x */
     /*    (a_std, b_std, c_std) = (a, b, c) @ tmat^-1 @ P */
-    mat_inverse_matrix_d3(inv_tmat, tmat, 0);
     mat_multiply_matrix_d3((*spacegroup)->bravais_lattice, inv_tmat,
                            (*spacegroup)->bravais_lattice);
 
@@ -615,19 +630,21 @@ static Symmetry *get_space_group_with_magnetic_symmetry(
     return sym;
 }
 
-/* Search space group in the Delaunay-reduced basis of a lattice whose metric */
-/* is invariant under the rotations of prim_sym, as the ordinary search does */
-/* with the Delaunay-reduced primitive cell. bravais_lattice is returned in */
-/* the basis of prim_sym as for the unit lattice. If failed, return NULL. */
-static Spacegroup *search_spacegroup_in_invariant_basis(
-    Symmetry const *prim_sym, double const symprec) {
+/* Search space group in the Delaunay-reduced basis of metric_lat, as the */
+/* ordinary search does with the Delaunay-reduced primitive cell. */
+/* metric_lat gives the basis vectors of prim_sym as columns, and its */
+/* metric is invariant under the rotations of prim_sym, e.g. the crystal */
+/* lattice or the lattice from get_invariant_lattice. bravais_lattice is */
+/* returned in the basis of prim_sym. If failed, return NULL. */
+static Spacegroup *search_spacegroup_in_reduced_basis(
+    Symmetry const *prim_sym, double const metric_lat[3][3],
+    double const symprec) {
     int i, j;
     Symmetry *red_sym;
     Spacegroup *spacegroup;
-    double metric_lat[3][3], red_lat[3][3], inv_red_lat[3][3];
+    double red_lat[3][3], inv_red_lat[3][3];
     double red_tmat[3][3], inv_metric_lat[3][3];
 
-    if (!get_invariant_lattice(metric_lat, prim_sym)) return NULL;
     if (!del_delaunay_reduce(red_lat, metric_lat, symprec)) return NULL;
     if (!mat_inverse_matrix_d3(inv_red_lat, red_lat, 0)) return NULL;
     /* (a, b, c) = (a_red, b_red, c_red) @ red_tmat, x_red = red_tmat x */
