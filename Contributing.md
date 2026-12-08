@@ -41,7 +41,7 @@ standard changes.
      **Overwrite build targets**, and click **Run workflow** to start the run.
    - This uses the same test and wheel-building workflows as a release, generates package artifacts, and checks
      their metadata without uploading to PyPI or creating a GitHub release.
-   - Ordinary pull-request CI only builds `cp311-*` wheels, so it does not cover the full release matrix.
+   - Ordinary pull-request CI only builds `cp313-*` wheels, so it does not cover the full release matrix.
    - Link the completed GitHub Actions run in the release PR and check that all build and package checks pass.
 3. Push a corresponding tag, or notify the contributors of the request
    - For official release, push a tag with the appropriate version, e.g. `v2.1.0`.

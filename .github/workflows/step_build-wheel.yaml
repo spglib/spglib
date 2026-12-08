@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest ]
-        platform: [ auto ]
+        platform: [ "" ]
         include:
           - os: ubuntu-latest
             platform: pyodide
@@ -32,9 +32,8 @@ jobs:
       - name: Build wheels
         uses: pypa/cibuildwheel@v4.3
         env:
-          # The cp311-* filter of pull-request CI matches no Pyodide target.
-          CIBW_BUILD: ${{ matrix.platform == 'pyodide' && '*' || inputs.cibw_build }}
-          CIBW_PLATFORM: ${{ matrix.platform }}
+          CIBW_BUILD: ${{ inputs.cibw_build }}
+          CIBW_PLATFORM: ${{ matrix.platform || 'auto' }}
       - uses: actions/upload-artifact@v7
         with:
           name: cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}
