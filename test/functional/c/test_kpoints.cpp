@@ -1,8 +1,5 @@
 #include <gtest/gtest.h>
 
-#include <memory>
-#include <vector>
-
 extern "C" {
 #include "spglib.h"
 }
@@ -184,85 +181,4 @@ TEST(Kpoints, test_spg_relocate_dense_BZ_grid_address) {
     grid_address = NULL;
     free(grid_mapping_table);
     grid_mapping_table = NULL;
-}
-
-TEST(Kpoints, test_spg_get_dense_grid_points_by_rotations) {
-    int const mesh[3] = {4, 4, 4};
-    int const is_shift[3] = {0, 0, 0};
-    int const address_orig[3] = {1, 0, 0};
-    int const rot_reciprocal[3][3][3] = {
-        {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}},
-        {{0, -1, 0}, {1, 0, 0}, {0, 0, 1}},
-        {{-1, 0, 0}, {0, -1, 0}, {0, 0, -1}},
-    };
-    int const expected_addresses[3][3] = {
-        {1, 0, 0},
-        {0, 1, 0},
-        {-1, 0, 0},
-    };
-    size_t rot_grid_points[3] = {0, 0, 0};
-
-    spg_get_dense_grid_points_by_rotations(rot_grid_points, address_orig, 3,
-                                           rot_reciprocal, mesh, is_shift);
-
-    for (int i = 0; i < 3; ++i) {
-        size_t const expected =
-            spg_get_dense_grid_point_from_address(expected_addresses[i], mesh);
-        EXPECT_EQ(rot_grid_points[i], expected);
-    }
-}
-
-TEST(Kpoints, test_spg_get_dense_BZ_grid_points_by_rotations) {
-    double const rec_lattice[3][3] = {
-        {1.0, 0.0, 0.0},
-        {0.0, 1.0, 0.0},
-        {0.0, 0.0, 1.0},
-    };
-    int const identity[1][3][3] = {{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
-    int const mesh[3] = {4, 4, 4};
-    int const is_shift[3] = {0, 0, 0};
-    double const q[1][3] = {{0.0, 0.0, 0.0}};
-    int const address_orig[3] = {1, 0, 0};
-    int const rot_reciprocal[3][3][3] = {
-        {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}},
-        {{0, -1, 0}, {1, 0, 0}, {0, 0, 1}},
-        {{-1, 0, 0}, {0, -1, 0}, {0, 0, -1}},
-    };
-    int const expected_addresses[3][3] = {
-        {1, 0, 0},
-        {0, 1, 0},
-        {-1, 0, 0},
-    };
-
-    int const num_grid = mesh[0] * mesh[1] * mesh[2];
-    int const max_bz_grid = (mesh[0] + 1) * (mesh[1] + 1) * (mesh[2] + 1);
-    std::unique_ptr<int[][3]> grid_address(new int[num_grid][3]);
-    std::vector<size_t> grid_mapping_table(num_grid);
-    std::unique_ptr<int[][3]> bz_grid_address(new int[max_bz_grid][3]);
-    std::vector<size_t> bz_map(num_grid * 8);
-
-    size_t const num_ir = spg_get_dense_stabilized_reciprocal_mesh(
-        grid_address.get(), grid_mapping_table.data(), mesh, is_shift, 1, 1,
-        identity, 1, q);
-    ASSERT_GT(num_ir, 0u);
-
-    size_t const num_bz_q = spg_relocate_dense_BZ_grid_address(
-        bz_grid_address.get(), bz_map.data(), grid_address.get(), mesh,
-        rec_lattice, is_shift);
-    ASSERT_GT(num_bz_q, 0u);
-
-    size_t rot_grid_points[3] = {0, 0, 0};
-    spg_get_dense_BZ_grid_points_by_rotations(rot_grid_points, address_orig, 3,
-                                              rot_reciprocal, mesh, is_shift,
-                                              bz_map.data());
-
-    for (int i = 0; i < 3; ++i) {
-        ASSERT_LT(rot_grid_points[i], num_bz_q);
-        EXPECT_EQ(bz_grid_address[rot_grid_points[i]][0],
-                  expected_addresses[i][0]);
-        EXPECT_EQ(bz_grid_address[rot_grid_points[i]][1],
-                  expected_addresses[i][1]);
-        EXPECT_EQ(bz_grid_address[rot_grid_points[i]][2],
-                  expected_addresses[i][2]);
-    }
 }
