@@ -80,6 +80,12 @@ translations are given in fractional coordinates, and `rotation[i]`
 and `translation[i]` with same index give a symmetry operations,
 i.e., these have to be used together.
 
+A capacity of `48 * num_atom` operations is sufficient for `max_size`.
+There are at most 48 distinct rotations. For each rotation, the image of one
+atom determines the translation modulo lattice vectors, so there are at most
+`num_atom` translations. To obtain the exact count before allocating the
+arrays, use `spg_get_multiplicity`.
+
 As an exceptional case, if a supercell (or non-primitive cell) has the
 basis vectors whose lattice breaks crystallographic point group, the
 crystallographic symmetry operations are searched within this broken
@@ -391,6 +397,12 @@ unless the `rotations` and `translations` were obtained for an unusual (very
 oblique) choice of basis vectors.
 
 ## Magnetic symmetry
+
+For the two symmetry searches below, allow up to `96 * num_atom` entries in
+the operation arrays when time reversal is enabled: each spatial operation
+can occur with or without time reversal. The collinear-spin function always
+enables time reversal. For `spg_get_symmetry_with_site_tensors` with
+`with_time_reversal = 0`, `48 * num_atom` entries suffice.
 
 ### `spg_get_symmetry_with_collinear_spin`
 
