@@ -62,7 +62,7 @@ prek run --all-files
 - Versions come from Git tags through CMake and setuptools-scm. Do not hard-code
   a version or commit generated `python/spglib/_version.py`.
 - Audit changes since the previous release before finalizing the changelog.
-- Ordinary PR CI builds only `cp311-*` wheels. Before a release, run the full
+- Ordinary PR CI builds only `cp313-*` wheels. Before a release, run the full
   matrix on the pushed branch and link the completed run in the PR:
   `gh workflow run ci.yaml --ref <branch> -f 'cibw_build=*'`.
 - The manual CI run tests and checks package artifacts without publishing.
