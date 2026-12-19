@@ -20,6 +20,9 @@ GitHub release pages and in the git history.
 
 ### Fixes
 
+- Remove unimplemented `spg_get_grid_points_by_rotations` and
+  `spg_get_BZ_grid_points_by_rotations` prototypes from `include/spglib.h`
+  ([#533](https://github.com/spglib/spglib/issues/533)).
 - Correct forwarding of the Fortran stabilized reciprocal mesh arguments
   while preserving the existing Fortran call signature.
 - Update and clear the Python legacy error message after API calls.

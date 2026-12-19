@@ -541,17 +541,10 @@ SPG_API size_t spg_get_dense_stabilized_reciprocal_mesh(
 /* to a grid address ``address_orig`` and resulting grid points are stored
  * in */
 /* ``rot_grid_points``. Return 0 if failed. */
-SPG_API void spg_get_grid_points_by_rotations(
-    int rot_grid_points[], int const address_orig[3], int const num_rot,
-    int const rot_reciprocal[][3][3], int const mesh[3], int const is_shift[3]);
 SPG_API void spg_get_dense_grid_points_by_rotations(
     size_t rot_grid_points[], int const address_orig[3], int const num_rot,
     int const rot_reciprocal[][3][3], int const mesh[3], int const is_shift[3]);
 
-SPG_API void spg_get_BZ_grid_points_by_rotations(
-    int rot_grid_points[], int const address_orig[3], int const num_rot,
-    int const rot_reciprocal[][3][3], int const mesh[3], int const is_shift[3],
-    int const bz_map[]);
 SPG_API void spg_get_dense_BZ_grid_points_by_rotations(
     size_t rot_grid_points[], int const address_orig[3], int const num_rot,
     int const rot_reciprocal[][3][3], int const mesh[3], int const is_shift[3],
