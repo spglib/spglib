@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
       - uses: lukka/get-cmake@latest
       - name: Get test coverage for ${{ matrix.coverage }}
-        uses: lukka/run-cmake@v10.9
+        uses: lukka/run-cmake@v10.10
         with:
           workflowPreset: "ci-coverage-${{ matrix.coverage }}"
       - name: Upload coverage to Codecov

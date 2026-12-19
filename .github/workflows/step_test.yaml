@@ -48,7 +48,7 @@ jobs:
           fetch-depth: 0
       - uses: lukka/get-cmake@latest
       - name: Run CMake configuration for ${{ matrix.toolchain }} toolchain
-        uses: lukka/run-cmake@v10.9
+        uses: lukka/run-cmake@v10.10
         with:
           workflowPreset: "${{ matrix.toolchain }}-ci"
         # Remove VCPKG_ROOT because we do not have it setup, but the action does not fail-safe
@@ -121,7 +121,7 @@ jobs:
         with:
           cmakeVersion: ${{ matrix.cmake }}
       - name: Run CMake workflow
-        uses: lukka/run-cmake@v10.9
+        uses: lukka/run-cmake@v10.10
         with:
           workflowPreset: gcc-ci
         continue-on-error: ${{ matrix.experimental && inputs.mask-experimental}}
@@ -143,6 +143,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: lukka/get-cmake@latest
       - name: Run CMake configuration for ${{ matrix.toolchain }} toolchain
-        uses: lukka/run-cmake@v10.9
+        uses: lukka/run-cmake@v10.10
         with:
           workflowPreset: "${{ matrix.toolchain }}-ci-sanitizer"
