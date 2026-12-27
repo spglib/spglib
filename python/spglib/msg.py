@@ -372,7 +372,7 @@ def get_magnetic_symmetry_dataset(
             numbers,
             magmoms,
             int(tensor_rank),
-            is_axial,
+            bool(is_axial),
             float(symprec),
             float(angle_tolerance),
             float(mag_symprec),

@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from spglib import (
     SpglibMagneticDataset,
+    get_magnetic_spacegroup_type,
     get_magnetic_spacegroup_type_from_symmetry,
     get_magnetic_symmetry,
     get_magnetic_symmetry_dataset,
@@ -1147,3 +1148,14 @@ def test_magnetic_dataset_ase_ni311_surface(collinear, uni_number):
     assert dataset.uni_number == uni_number
     assert dataset.n_operations == 4
     _check_magnetic_spacegroup_type(dataset, lattice, uni_number)
+
+
+@pytest.mark.parametrize("to_type", [int, np.bool_])
+def test_magnetic_dataset_is_axial_types(to_type):
+    """Accept the same types of is_axial as get_magnetic_symmetry."""
+    cell = (np.eye(3), [[0, 0, 0]], [1], [[0.0, 0, 1]])
+    for is_axial, bns_number in [(True, "123.345"), (False, "123.341")]:
+        dataset = get_magnetic_symmetry_dataset(cell, is_axial=to_type(is_axial))
+        assert dataset is not None
+        msg_type = get_magnetic_spacegroup_type(dataset.uni_number)
+        assert msg_type.bns_number == bns_number

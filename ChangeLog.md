@@ -15,6 +15,8 @@ GitHub release pages and in the git history.
 
 - Reject `numbers` inputs that are not one-dimensional array-likes of integers,
   including integer-valued floating-point arrays, before conversion to C integers.
+- Accept `is_axial` given as an integer or a NumPy boolean in
+  `get_magnetic_symmetry_dataset`, as `get_magnetic_symmetry` does.
 - Include NumPy array types in the `Lattice`, `Positions`, `Numbers`, and `Magmoms`
   input annotations.
 
