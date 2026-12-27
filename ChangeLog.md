@@ -26,7 +26,8 @@ GitHub release pages and in the git history.
 - Correct the irreducible reciprocal mesh for mesh numbers or shifts that differ
   between two axes exchanged by a rotation. The check was missing for the b and c
   axes, and for rotations that exchange two axes only with a sign change, so
-  inequivalent k-points could be merged.
+  inequivalent k-points could be merged
+  ([#101](https://github.com/spglib/spglib/issues/101)).
 - Correct forwarding of the Fortran stabilized reciprocal mesh arguments
   while preserving the existing Fortran call signature.
 - Update and clear the Python legacy error message after API calls.
