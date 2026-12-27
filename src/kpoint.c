@@ -647,14 +647,10 @@ static double get_tolerance_for_BZ_reduction(double const rec_lattice[3][3],
     return tolerance;
 }
 
+/* Return 1 if all rotations map the mesh onto itself, otherwise 0. */
 static int check_mesh_symmetry(int const mesh[3], int const is_shift[3],
                                MatINT const *rot_reciprocal) {
     int i, j, k, sum;
-    int eq[3];
-
-    eq[0] = 0; /* a=b */
-    eq[1] = 0; /* b=c */
-    eq[2] = 0; /* c=a */
 
     /* Check 3 and 6 fold rotations and non-conventional choice of unit cells */
     for (i = 0; i < rot_reciprocal->size; i++) {
@@ -669,28 +665,18 @@ static int check_mesh_symmetry(int const mesh[3], int const is_shift[3],
         }
     }
 
+    /* The rotations are signed permutations of the axes here. Axes j and k */
+    /* exchanged by any of them must have the same mesh number and shift. */
     for (i = 0; i < rot_reciprocal->size; i++) {
-        if (rot_reciprocal->mat[i][0][0] == 0 &&
-            rot_reciprocal->mat[i][1][0] == 1 &&
-            rot_reciprocal->mat[i][2][0] == 0) {
-            eq[0] = 1;
-        }
-        if (rot_reciprocal->mat[i][0][0] == 0 &&
-            rot_reciprocal->mat[i][1][0] == 1 &&
-            rot_reciprocal->mat[i][2][0] == 0) {
-            eq[1] = 1;
-        }
-        if (rot_reciprocal->mat[i][0][0] == 0 &&
-            rot_reciprocal->mat[i][1][0] == 0 &&
-            rot_reciprocal->mat[i][2][0] == 1) {
-            eq[2] = 1;
+        for (j = 0; j < 3; j++) {
+            for (k = 0; k < 3; k++) {
+                if (rot_reciprocal->mat[i][j][k] != 0 &&
+                    (mesh[j] != mesh[k] || is_shift[j] != is_shift[k])) {
+                    return 0;
+                }
+            }
         }
     }
 
-    return (((eq[0] && mesh[0] == mesh[1] && is_shift[0] == is_shift[1]) ||
-             (!eq[0])) &&
-            ((eq[1] && mesh[1] == mesh[2] && is_shift[1] == is_shift[2]) ||
-             (!eq[1])) &&
-            ((eq[2] && mesh[2] == mesh[0] && is_shift[2] == is_shift[0]) ||
-             (!eq[2])));
+    return 1;
 }

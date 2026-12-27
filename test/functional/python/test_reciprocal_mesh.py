@@ -704,6 +704,48 @@ class TestReciprocalMesh:
 
                 j += 1
 
+    @pytest.mark.parametrize("is_dense", [False, True])
+    @pytest.mark.parametrize(
+        ("mesh", "is_shift"),
+        [([1, 2, 3], [0, 0, 0]), ([3, 2, 4], [0, 0, 0]), ([2, 4, 4], [0, 1, 0])],
+    )
+    @pytest.mark.parametrize("axes", [[0, 1, 2], [1, 2, 0], [2, 0, 1]])
+    @pytest.mark.parametrize("sign", [1, -1])
+    def test_mesh_symmetry_broken_by_axis_exchange(
+        self, sign, axes, mesh, is_shift, is_dense
+    ):
+        """Meshes and shifts that differ between axes exchanged by a rotation.
+
+        The two-fold rotation exchanges the last two of ``axes`` and inverts the
+        first. It maps only a part of the mesh onto the mesh.
+        """
+        rotation = np.zeros((3, 3), dtype="intc")
+        rotation[axes[0], axes[0]] = -1
+        rotation[axes[1], axes[2]] = rotation[axes[2], axes[1]] = sign
+        mesh = np.array(mesh)[np.argsort(axes)]
+        is_shift = np.array(is_shift)[np.argsort(axes)]
+
+        mapping_table, grid_address = get_stabilized_reciprocal_mesh(
+            mesh,
+            [np.eye(3, dtype="intc"), rotation],
+            is_shift=is_shift,
+            is_time_reversal=False,
+            is_dense=is_dense,
+        )
+
+        # Orbits by comparison of k-points modulo reciprocal lattice vectors
+        kpoints = (2 * grid_address + is_shift) / (2 * mesh)
+        diff = (kpoints @ rotation)[:, None] - kpoints[None]
+        is_equivalent = (np.abs(diff - np.rint(diff)) < 1e-8).all(axis=2)
+        np.fill_diagonal(is_equivalent, True)
+        np.testing.assert_array_equal(mapping_table, is_equivalent.argmax(axis=1))
+
+    def test_get_ir_reciprocal_mesh_tetragonal_unique_axis_a(self):
+        """The b and c axes are exchanged by the four-fold rotation along a."""
+        cell = (np.diag([5.0, 3.0, 3.0]), [[0, 0, 0]], [1])
+        mapping_table, _ = get_ir_reciprocal_mesh([1, 2, 3], cell)
+        np.testing.assert_array_equal(mapping_table, [0, 1, 2, 3, 2, 3])
+
     def test_get_ir_reciprocal_mesh_Si_shift_111(self, mesh_data):
         ir_rec_mesh = get_ir_reciprocal_mesh(
             [3, 3, 3],
