@@ -37,6 +37,8 @@ PYBIND11_MODULE(_spglib, module) {
     py::class_<Magmoms>(module, "Magmoms").def(py::init<array_double>());
     py::implicitly_convertible<array_double, Magmoms>();
     py::class_<Atoms>(module, "Atoms").def(py::init<Positions, AtomTypes>());
+    py::class_<Precision>(module, "Precision").def(py::init<py::float_>());
+    py::implicitly_convertible<py::float_, Precision>();
 
     module.def("version_tuple", spglib::version_tuple, "");
     module.def("version_string", spglib::version_string, "");
@@ -69,7 +71,7 @@ PYBIND11_MODULE(_spglib, module) {
         "ir_reciprocal_mesh",
         py::overload_cast<array_int, array_int, array_int, array_int, py::int_,
                           Lattice const &, Positions const &, AtomTypes const &,
-                          py::float_>(spglib::ir_reciprocal_mesh),
+                          Precision>(spglib::ir_reciprocal_mesh),
         "", py::arg("grid_address"), py::arg("grid_mapping_table").noconvert(),
         py::arg("mesh"), py::arg("is_shift"), py::arg("is_time_reversal"),
         py::arg("lattice"), py::arg("positions"), py::arg("atom_types"),
@@ -77,7 +79,7 @@ PYBIND11_MODULE(_spglib, module) {
     module.def("ir_reciprocal_mesh",
                py::overload_cast<array_int, array_size_t, array_int, array_int,
                                  py::int_, Lattice const &, Positions const &,
-                                 AtomTypes const &, py::float_>(
+                                 AtomTypes const &, Precision>(
                    spglib::ir_reciprocal_mesh),
                "", py::arg("grid_address"),
                py::arg("grid_mapping_table").noconvert(), py::arg("mesh"),

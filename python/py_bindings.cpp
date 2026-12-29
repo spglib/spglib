@@ -1,6 +1,8 @@
 // Copyright (C) 2025 Spglib team
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <cmath>
+
 #include <spglib.h>
 
 #include "py_bindings.h"
@@ -110,6 +112,14 @@ Atoms::Atoms(Positions &&_positions, AtomTypes &&_types)
     if (positions.n_atoms != types.n_atoms)
         throw SpglibError("Number of Positions and Types is inconsistent");
 }
+Precision::Precision(py::float_ value) {
+    if (!std::isfinite(static_cast<double>(value)))
+        throw SpglibError("Precision must be a finite number");
+    if (static_cast<double>(value) <= 0.0)
+        throw SpglibError("Precision type must be positive");
+    this->value = value;
+}
+Precision::operator double() const { return this->value; }
 
 spglib::SpglibError::SpglibError(std::string_view _msg) : msg{_msg} {}
 char const *spglib::SpglibError::what() const noexcept { return msg.c_str(); }
@@ -350,7 +360,7 @@ py::dict MagneticSpacegroupType_to_dict(
 
 py::dict spglib::dataset(Lattice const &lattice, Positions const &positions,
                          AtomTypes const &atom_types, py::int_ hall_number,
-                         py::float_ symprec, py::float_ angle_tolerance) {
+                         Precision symprec, py::float_ angle_tolerance) {
     auto dataset = spgat_get_dataset_with_hall_number(
         lattice.data(), positions.data(), atom_types.data(), atom_types.n_atoms,
         hall_number, symprec, angle_tolerance);
@@ -362,7 +372,7 @@ py::dict spglib::dataset(Lattice const &lattice, Positions const &positions,
 py::dict spglib::layer_dataset(Lattice const &lattice,
                                Positions const &positions,
                                AtomTypes const &atom_types,
-                               py::int_ aperiodic_dir, py::float_ symprec) {
+                               py::int_ aperiodic_dir, Precision symprec) {
     auto dataset = spg_get_layer_dataset(lattice.data(), positions.data(),
                                          atom_types.data(), atom_types.n_atoms,
                                          aperiodic_dir, symprec);
@@ -375,7 +385,7 @@ py::dict spglib::magnetic_dataset(Lattice const &lattice,
                                   Positions const &positions,
                                   AtomTypes const &atom_types,
                                   array_double magmoms, py::int_ tensor_rank,
-                                  py::bool_ is_axial, py::float_ symprec,
+                                  py::bool_ is_axial, Precision symprec,
                                   py::float_ angle_tolerance,
                                   py::float_ mag_symprec) {
     auto dataset = spgms_get_magnetic_dataset(
@@ -405,7 +415,7 @@ py::dict spglib::spacegroup_type(py::int_ hall_number) {
 py::dict spglib::spacegroup_type_from_symmetry(Rotations const &rotations,
                                                Translations const &translations,
                                                Lattice const &lattice,
-                                               py::float_ symprec) {
+                                               Precision symprec) {
     auto spg_type = spg_get_spacegroup_type_from_symmetry(
         rotations.data(), translations.data(), rotations.n_operations,
         lattice.data(), symprec);
@@ -419,7 +429,7 @@ py::dict spglib::magnetic_spacegroup_type(py::int_ uni_number) {
 }
 py::dict spglib::magnetic_spacegroup_type_from_symmetry(
     Rotations const &rotations, Translations const &translations,
-    array_int time_reversals, Lattice const &lattice, py::float_ symprec) {
+    array_int time_reversals, Lattice const &lattice, Precision symprec) {
     auto msg_type = spg_get_magnetic_spacegroup_type_from_symmetry(
         rotations.data(), translations.data(), (int *)time_reversals.data(),
         time_reversals.size(), lattice.data(), symprec);
@@ -466,7 +476,7 @@ py::tuple spglib::pointgroup(array_int rotations) {
 py::int_ spglib::standardize_cell(Lattice &lattice, Positions &positions,
                                   array_int atom_types, py::int_ num_atom,
                                   py::int_ to_primative, py::int_ no_idealize,
-                                  py::float_ symprec,
+                                  Precision symprec,
                                   py::float_ angle_tolerance) {
     auto val = spgat_standardize_cell(
         lattice.data(), positions.data(), atom_types.mutable_data(), num_atom,
@@ -476,7 +486,7 @@ py::int_ spglib::standardize_cell(Lattice &lattice, Positions &positions,
 }
 py::int_ spglib::refine_cell(Lattice &lattice, Positions &positions,
                              AtomTypes &atom_types, py::int_ num_atom,
-                             py::float_ symprec, py::float_ angle_tolerance) {
+                             Precision symprec, py::float_ angle_tolerance) {
     auto val =
         spgat_refine_cell(lattice.data(), positions.data(), atom_types.data(),
                           num_atom, symprec, angle_tolerance);
@@ -487,7 +497,7 @@ py::int_ spglib::refine_cell(Lattice &lattice, Positions &positions,
 }
 py::int_ spglib::symmetry(Rotations &rotations, Translations &translations,
                           Lattice const &lattice, Positions const &positions,
-                          AtomTypes const &atom_types, py::float_ symprec,
+                          AtomTypes const &atom_types, Precision symprec,
                           py::float_ angle_tolerance) {
     auto val = spgat_get_symmetry(rotations.data(), translations.data(),
                                   rotations.n_operations, lattice.data(),
@@ -499,7 +509,7 @@ py::int_ spglib::symmetry(Rotations &rotations, Translations &translations,
 py::int_ spglib::symmetry_with_collinear_spin(
     Rotations &rotations, Translations &translations, array_int equiv_atoms,
     Lattice const &lattice, Positions const &positions,
-    AtomTypes const &atom_types, array_double magmoms, py::float_ symprec,
+    AtomTypes const &atom_types, array_double magmoms, Precision symprec,
     py::float_ angle_tolerance) {
     auto val = spgat_get_symmetry_with_collinear_spin(
         rotations.data(), translations.data(), equiv_atoms.mutable_data(),
@@ -513,7 +523,7 @@ py::int_ spglib::symmetry_with_site_tensors(
     Lattice &primitive_lattice, array_int spin_flips, Lattice const &lattice,
     Positions const &positions, AtomTypes const &atom_types,
     array_double tensors, py::int_ with_time_reversal, py::int_ is_axial,
-    py::float_ symprec, py::float_ angle_tolerance, py::float_ mag_symprec) {
+    Precision symprec, py::float_ angle_tolerance, py::float_ mag_symprec) {
     int tensor_rank = tensors.ndim() - 1;
     int *spin_flips_ptr;
     switch (tensor_rank) {
@@ -534,7 +544,7 @@ py::int_ spglib::symmetry_with_site_tensors(
     return val;
 }
 py::int_ spglib::primitive(Lattice &lattice, Positions &positions,
-                           AtomTypes &atom_types, py::float_ symprec,
+                           AtomTypes &atom_types, Precision symprec,
                            py::float_ angle_tolerance) {
     auto val = spgat_find_primitive(lattice.data(), positions.data(),
                                     atom_types.data(), atom_types.n_atoms,
@@ -554,7 +564,7 @@ py::int_ spglib::ir_reciprocal_mesh(
     array_int grid_address, array_int grid_mapping_table, array_int mesh,
     array_int is_shift, py::int_ is_time_reversal, Lattice const &lattice,
     Positions const &positions, AtomTypes const &atom_types,
-    py::float_ symprec) {
+    Precision symprec) {
     auto val = spg_get_ir_reciprocal_mesh(
         (int (*)[3])grid_address.mutable_data(),
         grid_mapping_table.mutable_data(), mesh.data(), is_shift.data(),
@@ -569,7 +579,7 @@ py::int_ spglib::ir_reciprocal_mesh(
     array_int grid_address, array_size_t grid_mapping_table, array_int mesh,
     array_int is_shift, py::int_ is_time_reversal, Lattice const &lattice,
     Positions const &positions, AtomTypes const &atom_types,
-    py::float_ symprec) {
+    Precision symprec) {
     auto val = spg_get_dense_ir_reciprocal_mesh(
         (int (*)[3])grid_address.mutable_data(),
         grid_mapping_table.mutable_data(), mesh.data(), is_shift.data(),
@@ -642,7 +652,7 @@ py::int_ spglib::BZ_grid_address(array_int bz_grid_address, array_size_t bz_map,
         (int (*)[3])grid_address.data(), mesh.data(), reciprocal_lattice.data(),
         is_shift.data());
 }
-py::int_ spglib::delaunay_reduce(Lattice &lattice, py::float_ symprec) {
+py::int_ spglib::delaunay_reduce(Lattice &lattice, Precision symprec) {
     auto val = spg_delaunay_reduce(lattice.data(), symprec);
     if (val == 0) throw Spglib_classic_exception();
     return val;
@@ -654,7 +664,7 @@ py::int_ spglib::niggli_reduce(Lattice &lattice, py::float_ eps) {
 }
 py::int_ spglib::hall_number_from_symmetry(Rotations const &rotations,
                                            Translations const &translations,
-                                           py::float_ symprec) {
+                                           Precision symprec) {
     auto val = spg_get_hall_number_from_symmetry(
         rotations.data(), translations.data(), rotations.n_operations, symprec);
     if (val == 0) throw Spglib_classic_exception();
