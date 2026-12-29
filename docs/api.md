@@ -398,7 +398,7 @@ oblique) choice of basis vectors.
 
 ## Magnetic symmetry
 
-For the two symmetry searches below, allow up to `96 * num_atom` entries in
+For the two symmetry searches below, allow up to `48 * 2 * num_atom` entries in
 the operation arrays when time reversal is enabled: each spatial operation
 can occur with or without time reversal. The collinear-spin function always
 enables time reversal. For `spg_get_symmetry_with_site_tensors` with
