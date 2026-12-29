@@ -17,6 +17,9 @@ GitHub release pages and in the git history.
   including integer-valued floating-point arrays, before conversion to C integers.
 - Include NumPy array types in the `Lattice`, `Positions`, `Numbers`, and `Magmoms`
   input annotations.
+- Exceptions are now raised by default instead of the `get_error_message`. See
+  https://spglib.readthedocs.io/en/latest/api/autodoc/spglib.error.html for more
+  details.
 
 ### Fixes
 

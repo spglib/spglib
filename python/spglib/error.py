@@ -23,7 +23,7 @@
    or alternatively you can enable it by setting the environment variable
    ``SPGLIB_OLD_ERROR_HANDLING`` to either ``0`` or ``False``.
 
-   Starting from version 2.8.0 the default option will be flipped to always
+   Starting from version 2.9.0 the default option will be flipped to always
    throw these exceptions, and the old error handling will be removed in
    version 3.0. Please test out the functionality and provide feedback on the
    GitHub issues.
@@ -89,7 +89,7 @@ class SpglibError(Exception):
 
 
 # Old deprecated error functions
-OLD_ERROR_HANDLING: bool = True
+OLD_ERROR_HANDLING: bool = False
 """
 Use the old error handling.
 
