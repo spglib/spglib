@@ -12,11 +12,11 @@ from collections.abc import Mapping, Sequence
 from typing import TypeAlias, Union
 
 import numpy as np
-from numpy.typing import NDArray
 
 import spglib
 
 from . import _spglib
+from ._compat.numpy.typing import Array1D, Array2D
 from ._compat.warnings import deprecated
 from .error import SpglibError, _set_no_error
 
@@ -40,19 +40,17 @@ warnings.filterwarnings(
     "module", category=DeprecationWarning, message=r"dict interface.*"
 )
 
-
-Lattice: TypeAlias = Union[
-    Sequence[Sequence[float]], NDArray[Union[np.floating, np.integer]]
-]
+Lattice: TypeAlias = Union[Sequence[Sequence[float]], Array2D[np.floating]]
 """Basis vectors in ``(3, 3)`` shape."""
-Positions: TypeAlias = Union[
-    Sequence[Sequence[float]], NDArray[Union[np.floating, np.integer]]
-]
+Positions: TypeAlias = Union[Sequence[Sequence[float]], Array2D[np.floating]]
 """Point coordinates of atoms in ``(N, 3)`` shape."""
-Numbers: TypeAlias = Union[Sequence[int], NDArray[np.integer]]
+Numbers: TypeAlias = Union[Sequence[int], Array1D[np.integer]]
 """Integer numbers for identifying atoms in ``(N,)`` shape."""
 Magmoms: TypeAlias = Union[
-    Sequence[float], Sequence[Sequence[float]], NDArray[Union[np.floating, np.integer]]
+    Sequence[float],
+    Sequence[Sequence[float]],
+    Array1D[np.floating],
+    Array2D[np.floating],
 ]
 """Magnetic moments of atoms in either ``(N,)`` or ``(N, 3)`` shape."""
 
@@ -133,13 +131,17 @@ def spg_get_commit() -> str:
 def _expand_cell(
     cell: Cell,
 ) -> tuple[
-    NDArray[np.double], NDArray[np.double], NDArray[np.intc], NDArray[np.double] | None
+    Array2D[np.double],
+    Array2D[np.double],
+    Array1D[np.intc],
+    Array1D[np.double] | Array2D[np.double] | None,
 ]:
     try:
         if len(cell) not in (3, 4):
             raise TypeError("cell has to be a tuple of 3 or 4 elements.")
         lattice = np.array(np.transpose(cell[0]), dtype="double", order="C")
         positions = np.array(cell[1], dtype="double", order="C")
+        # This check is to make sure we do not just convert a float to an int
         raw_numbers = np.asarray(cell[2])
         if not np.issubdtype(raw_numbers.dtype, np.integer):
             raise TypeError("numbers has to be an array-like of integers.")
