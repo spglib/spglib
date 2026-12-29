@@ -14,12 +14,16 @@ on:
 
 jobs:
   build_wheels:
-    name: 🖥️ ${{ matrix.os }}
+    name: 🖥️ ${{ matrix.os }} ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest ]
+        platform: [ "" ]
+        include:
+          - os: ubuntu-latest
+            platform: pyodide
 
     steps:
       - uses: actions/checkout@v7
@@ -29,6 +33,7 @@ jobs:
         uses: pypa/cibuildwheel@v4.3
         env:
           CIBW_BUILD: ${{ inputs.cibw_build }}
+          CIBW_PLATFORM: ${{ matrix.platform || 'auto' }}
       - uses: actions/upload-artifact@v7
         with:
           name: cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}
