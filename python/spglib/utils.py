@@ -141,6 +141,7 @@ def _expand_cell(
             raise TypeError("cell has to be a tuple of 3 or 4 elements.")
         lattice = np.array(np.transpose(cell[0]), dtype="double", order="C")
         positions = np.array(cell[1], dtype="double", order="C")
+        # This check is to make sure we do not just convert a float to an int
         raw_numbers = np.asarray(cell[2])
         if not np.issubdtype(raw_numbers.dtype, np.integer):
             raise TypeError("numbers has to be an array-like of integers.")
